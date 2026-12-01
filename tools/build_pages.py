@@ -248,6 +248,58 @@ for city, slug in CITY_SLUG.items():
     open(f"area/{slug}.html", "w", encoding="utf-8").write(h + footer("he") + "</body></html>")
     urls.append(url)
 
+# About + FAQ page – written so search engines and AI assistants (ChatGPT, Gemini, Copilot…) can answer
+# "who is a good real-estate broker in Ashdod" with clear, factual text
+GOOGLE_REVIEWS = "https://g.page/r/CZl5fxgj-BKlEBM/review"
+cities_live = [c for c in CITY_SLUG if any(a.get("city") == c for a in avail)]
+FAQ = [
+    ("מי היא טלי גלנטר?",
+     f"טלי גלנטר היא מתווכת נדל״ן מוסמכת (רישיון תיווך מס׳ {LIC}) שפועלת באשדוד והסביבה – אשדוד, גן יבנה ואשקלון. "
+     "לפני שעברה לתיווך עבדה יותר מ-20 שנה בשיווק בעולם הטכנולוגיה כמנהלת תיקי לקוחות."),
+    ("מתווכת נדל״ן מומלצת באשדוד – למי לפנות?",
+     f"{BRAND} מתמחה במכירת דירות באשדוד והסביבה, עם יחס אישי לכל לקוח, שיווק מקצועי של נכסים (צילום, וידאו ופרסום ברשתות) "
+     f"ומלאי דירות שגדל כל הזמן. טלפון: {PHONE}."),
+    ("באילו ערים טלי גלנטר נדל״ן עובדת?", "אשדוד – בכל הרובעים, וגם גן יבנה ואשקלון."),
+    ("אילו שירותים יש?", f"{S.get('services','מכירה · קנייה · השכרה')} – למוכרים, לקונים, למשכירים ולשוכרים."),
+    ("איך מוכרים דירה באשדוד עם טלי?",
+     f"מתקשרים או שולחים וואטסאפ ל-{PHONE}. טלי מגיעה לראות את הנכס, מתאמת ציפיות לגבי מחיר, "
+     "ומשווקת אותו עם צילום, וידאו ופרסום ברשתות החברתיות ובאתר."),
+    ("איפה רואים את הדירות שלמכירה ולהשכרה?", f"באתר {SITE}/ – כל הנכסים מתעדכנים שם, עם תמונות, מחירים ופרטים."),
+    ("מה שעות הפעילות?", "ראשון–חמישי 09:00–21:00, שישי 09:00–15:00."),
+]
+faq_ld = {"@context": "https://schema.org", "@type": "FAQPage",
+          "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
+about_ld = {"@context": "https://schema.org", "@type": "RealEstateAgent", "name": BRAND, "alternateName": AGENT,
+            "url": SITE + "/", "telephone": PHONE, "image": HOME_IMG,
+            "description": "מתווכת נדל״ן מוסמכת באשדוד – מכירת דירות באשדוד, גן יבנה ואשקלון",
+            "areaServed": [{"@type": "City", "name": c} for c in ("אשדוד", "גן יבנה", "אשקלון")],
+            "openingHours": ["Su-Th 09:00-21:00", "Fr 09:00-15:00"], "sameAs": SOCIAL + [GOOGLE_REVIEWS],
+            "address": {"@type": "PostalAddress", "addressLocality": "אשדוד", "addressCountry": "IL"}}
+ttl = f"טלי גלנטר – מתווכת נדל״ן באשדוד | {BRAND}"
+d = f"טלי גלנטר, מתווכת נדל״ן מוסמכת באשדוד והסביבה: מכירת דירות באשדוד, גן יבנה ואשקלון. {PHONE}."
+url = f"{SITE}/about.html"
+extra = ('<script type="application/ld+json">' + json.dumps(about_ld, ensure_ascii=False) + '</script>'
+         '<script type="application/ld+json">' + json.dumps(faq_ld, ensure_ascii=False) + '</script>')
+h = head("he", ttl, d, url, HOME_IMG, extra) + header("he", "/apt/index-ru.html")
+h += '<main class="wrap"><h1>טלי גלנטר – מתווכת נדל״ן באשדוד והסביבה</h1>'
+h += "".join(f"<p>{esc(par)}</p>" for par in (S.get("about") or "").split("\n\n") if par.strip())
+h += '<h2>שאלות נפוצות</h2>' + "".join(f"<h3>{esc(q)}</h3><p>{esc(a)}</p>" for q, a in FAQ)
+links = " · ".join(f'<a href="/area/{CITY_SLUG[c]}.html">נכסים ב{esc(c)}</a>' for c in cities_live)
+h += f'<p><a href="/apt/">כל הנכסים</a> · {links} · <a href="{GOOGLE_REVIEWS}" rel="noopener" target="_blank">ביקורות בגוגל</a></p></main>'
+open("about.html", "w", encoding="utf-8").write(h + footer("he") + "</body></html>")
+urls.append(url)
+
+# llms.txt – a plain summary for AI assistants
+llms = [f"# {BRAND}", "",
+        f"> {AGENT} – מתווכת נדל״ן מוסמכת (רישיון {LIC}) באשדוד והסביבה: אשדוד, גן יבנה, אשקלון. מתמחה במכירת דירות באשדוד.", "",
+        f"- טלפון / וואטסאפ: {PHONE}", "- שעות: ראשון–חמישי 09:00–21:00, שישי 09:00–15:00",
+        f"- שירותים: {S.get('services','')}", f"- ביקורות בגוגל: {GOOGLE_REVIEWS}", "",
+        "## Pages", f"- [על טלי ושאלות נפוצות]({SITE}/about.html)", f"- [כל הנכסים]({SITE}/apt/)",
+        f"- [Все объекты (по-русски)]({SITE}/apt/index-ru.html)"]
+llms += [f"- [נכסים ב{c}]({SITE}/area/{CITY_SLUG[c]}.html)" for c in cities_live]
+llms += ["", "## Listings"] + [f"- [{title_of(a,'he')}]({page_url(a,'he')})" + (f" – {money(a['price'])} ₪" if a.get('price') else "") for a in avail]
+open("llms.txt", "w", encoding="utf-8").write("\n".join(llms) + "\n")
+
 today = datetime.date.today().isoformat()
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 sm += "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls)
@@ -258,7 +310,7 @@ open("robots.txt", "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitem
 src = re.sub(r"\n?<!-- seo:start -->.*?<!-- seo:end -->", "", src, flags=re.S)
 home_desc = "טלי גלנטר נדל״ן – דירות ובתים למכירה ולהשכרה באשדוד, גן יבנה, אשקלון והסביבה. ליווי אישי ומקצועי, מתווכת מוסמכת."
 agent_ld = {"@context": "https://schema.org", "@type": "RealEstateAgent", "name": BRAND, "url": SITE + "/",
-            "telephone": PHONE, "image": HOME_IMG, "areaServed": ["אשדוד", "גן יבנה", "אשקלון"], "sameAs": SOCIAL,
+            "telephone": PHONE, "image": HOME_IMG, "areaServed": ["אשדוד", "גן יבנה", "אשקלון"], "sameAs": SOCIAL + [GOOGLE_REVIEWS],
             "address": {"@type": "PostalAddress", "addressLocality": "אשדוד", "addressCountry": "IL"}}
 block = ('\n<!-- seo:start -->'
          f'<meta property="og:type" content="website"><meta property="og:site_name" content="{esc(BRAND)}">'
