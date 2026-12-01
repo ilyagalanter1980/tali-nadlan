@@ -322,7 +322,13 @@ block = ('\n<!-- seo:start -->'
          '<script type="application/ld+json">' + json.dumps(agent_ld, ensure_ascii=False) + '</script>'
          f'<noscript><a href="/apt/">כל הנכסים</a></noscript>'
          '<!-- seo:end -->')
-src = src.replace('<link rel="canonical" href="https://tali-nadlan.galanter-il.com/">',
-                  '<link rel="canonical" href="https://tali-nadlan.galanter-il.com/">' + block, 1)
+# Everything search engines read must sit in <head> (the exported page puts them in <body>)
+src = re.sub(r'\s*<title>[^<]*</title>', '', src)
+src = re.sub(r'\s*<meta name="description"[^>]*>', '', src)
+src = re.sub(r'\s*<link rel="canonical"[^>]*>', '', src)
+head_tags = (f'<title>{esc(BRAND)} – מתווכת נדל״ן באשדוד | דירות למכירה ולהשכרה באשדוד, גן יבנה ואשקלון</title>'
+             f'<meta name="description" content="{esc(home_desc)}">'
+             f'<link rel="canonical" href="{SITE}/">' + block.strip() + '\n')
+src = src.replace('</head>', head_tags + '</head>', 1)
 open("index.html", "w", encoding="utf-8").write(src)
 print(f"built {len(apts)*2} property pages, {len(urls)} sitemap urls; home image {HOME_IMG}")
