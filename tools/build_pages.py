@@ -318,6 +318,7 @@ block = ('\n<!-- seo:start -->'
          f'<meta property="og:description" content="{esc(home_desc)}"><meta property="og:url" content="{SITE}/">'
          f'<meta property="og:image" content="{esc(HOME_IMG)}"><meta property="og:locale" content="he_IL">'
          '<meta name="twitter:card" content="summary_large_image">'
+         '<meta name="msvalidate.01" content="F132AB6F5290FADB48036C1A32528E65">'
          '<script type="application/ld+json">' + json.dumps(agent_ld, ensure_ascii=False) + '</script>'
          f'<noscript><a href="/apt/">כל הנכסים</a></noscript>'
          '<!-- seo:end -->')
