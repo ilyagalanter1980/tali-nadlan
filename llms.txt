@@ -10,6 +10,7 @@
 ## Pages
 - [על טלי ושאלות נפוצות](https://tali-nadlan.galanter-il.com/about.html)
 - [כל הנכסים](https://tali-nadlan.galanter-il.com/apt/)
+- [עסקאות מוצלחות – דירות שנמכרו](https://tali-nadlan.galanter-il.com/deals.html)
 - [Все объекты (по-русски)](https://tali-nadlan.galanter-il.com/apt/index-ru.html)
 - [נכסים באשדוד](https://tali-nadlan.galanter-il.com/area/ashdod.html)
 - [נכסים בגן יבנה](https://tali-nadlan.galanter-il.com/area/gan-yavne.html)

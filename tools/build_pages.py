@@ -222,7 +222,8 @@ for lang, fn in (("he", "index.html"), ("ru", "index-ru.html")):
          else "Квартиры и дома на продажу и в аренду в Ашдоде, Ган-Явне, Ашкелоне и окрестностях – Тали Галантер, недвижимость.")
     other = "/apt/index-ru.html" if lang == "he" else "/apt/"
     h = head(lang, ttl, d, SITE + ("/apt/" if lang == "he" else "/apt/index-ru.html"), HOME_IMG) + header(lang, other)
-    h += f'<main class="wrap"><h1>{esc(ttl)}</h1>{listing(avail + [a for a in apts if a.get("status") == "sold"], lang)}</main>'
+    deals_link = '<p><a href="/deals.html">עסקאות מוצלחות של טלי ←</a></p>' if lang == "he" else ""
+    h += f'<main class="wrap"><h1>{esc(ttl)}</h1>{listing(avail + [a for a in apts if a.get("status") == "sold"], lang)}{deals_link}</main>'
     open("apt/" + fn, "w", encoding="utf-8").write(h + footer(lang) + "</body></html>")
 
 
@@ -285,9 +286,33 @@ h += '<main class="wrap"><h1>טלי גלנטר – מתווכת נדל״ן בא�
 h += "".join(f"<p>{esc(par)}</p>" for par in (S.get("about") or "").split("\n\n") if par.strip())
 h += '<h2>שאלות נפוצות</h2>' + "".join(f"<h3>{esc(q)}</h3><p>{esc(a)}</p>" for q, a in FAQ)
 links = " · ".join(f'<a href="/area/{CITY_SLUG[c]}.html">נכסים ב{esc(c)}</a>' for c in cities_live)
-h += f'<p><a href="/apt/">כל הנכסים</a> · {links} · <a href="{GOOGLE_REVIEWS}" rel="noopener" target="_blank">ביקורות בגוגל</a></p></main>'
+h += f'<p><a href="/apt/">כל הנכסים</a> · {links} · <a href="/deals.html">עסקאות מוצלחות</a> · <a href="{GOOGLE_REVIEWS}" rel="noopener" target="_blank">ביקורות בגוגל</a></p></main>'
 open("about.html", "w", encoding="utf-8").write(h + footer("he") + "</body></html>")
 urls.append(url)
+
+# Successful deals page – photos kept in deals.json (not in the source site, so syncs don't touch them)
+DEALS = json.load(open("deals.json", encoding="utf-8")) if os.path.exists("deals.json") else []
+if DEALS:
+    ttl = f"עסקאות מוצלחות – דירות שנמכרו באשדוד | {BRAND}"
+    d = f"דירות שטלי גלנטר מכרה באשדוד: " + ", ".join(x["title"] for x in DEALS if x.get("price")) + f". רוצים למכור גם? {PHONE}."
+    url = f"{SITE}/deals.html"
+    first = next((x["img"] for x in DEALS), None)
+    h = head("he", ttl, d, url, f"{SITE}/{first}" if first else HOME_IMG) + header("he", "/apt/index-ru.html")
+    h += ('<style>.deals{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:18px 0 26px}'
+          '.deals figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}'
+          '.deals img{width:100%;height:auto;display:block}.deals figcaption{padding:12px 14px}.deals figcaption b{display:block}</style>')
+    h += '<main class="wrap"><h1>עסקאות מוצלחות</h1>'
+    h += f'<p>חלק מהנכסים ש{esc(AGENT)} ליוותה עד החתימה. כל עסקה כזו היא לקוח שקיבל שקט, ביטחון ותוצאה.</p><div class="deals">'
+    for x in DEALS:
+        cap = f'<b>{esc(x["title"])}</b>'
+        if x.get("rooms"): cap += f'{x["rooms"]} חדרים'
+        if x.get("price"): cap += f' · {money(x["price"])} ₪ · <span style="color:var(--sold);font-weight:700">נמכר</span>'
+        h += f'<figure><img src="/{esc(x["img"])}" alt="{esc(x.get("alt", x["title"]))}" loading="lazy"><figcaption>{cap}</figcaption></figure>'
+    h += (f'</div><p>רוצים למכור דירה באשדוד? <a href="tel:{esc(PHONE)}">{esc(PHONE)}</a> · '
+          f'<a href="/apt/">כל הנכסים</a> · <a href="/about.html">על טלי</a> · '
+          f'<a href="{GOOGLE_REVIEWS}" rel="noopener" target="_blank">ביקורות בגוגל</a></p></main>')
+    open("deals.html", "w", encoding="utf-8").write(h + footer("he") + "</body></html>")
+    urls.append(url)
 
 # llms.txt – a plain summary for AI assistants
 llms = [f"# {BRAND}", "",
@@ -295,6 +320,7 @@ llms = [f"# {BRAND}", "",
         f"- טלפון / וואטסאפ: {PHONE}", "- שעות: ראשון–חמישי 09:00–21:00, שישי 09:00–15:00",
         f"- שירותים: {S.get('services','')}", f"- ביקורות בגוגל: {GOOGLE_REVIEWS}", "",
         "## Pages", f"- [על טלי ושאלות נפוצות]({SITE}/about.html)", f"- [כל הנכסים]({SITE}/apt/)",
+        f"- [עסקאות מוצלחות – דירות שנמכרו]({SITE}/deals.html)",
         f"- [Все объекты (по-русски)]({SITE}/apt/index-ru.html)"]
 llms += [f"- [נכסים ב{c}]({SITE}/area/{CITY_SLUG[c]}.html)" for c in cities_live]
 llms += ["", "## Listings"] + [f"- [{title_of(a,'he')}]({page_url(a,'he')})" + (f" – {money(a['price'])} ₪" if a.get('price') else "") for a in avail]
