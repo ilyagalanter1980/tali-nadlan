@@ -67,6 +67,8 @@ def title_of(a, lang):
     loc = ", ".join(x for x in [tr(a, lang, "street"), tr(a, lang, "hood"), tr(a, lang, "city")] if x)
     return f"{deal}: {' '.join(parts)} – {loc}"
 
+SOLD_NOTE = {"he": "הנכס נמכר בהצלחה · מחפשים נכס דומה? דברו עם טלי 054-5980817", "ru": "Объект успешно продан · Ищете похожий? Звоните Тали 054-5980817"}
+
 def status_txt(a, lang):
     if a.get("status") == "sold":
         return T[lang]["rented"] if a["deal"] == "rent" else T[lang]["sold"]
@@ -90,6 +92,11 @@ h1{font-family:"Frank Ruhl Libre",serif;font-weight:500;font-size:clamp(26px,4.5
 .gallery img,.gallery video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block;background:#eee}
 .gallery .hero{grid-column:1/-1;aspect-ratio:16/9}.gallery video{aspect-ratio:9/16;max-height:520px}
 .is-sold .gallery img{filter:grayscale(.85)}
+.sold-banner{background:var(--sold);color:#fff;text-align:center;font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:clamp(34px,7vw,64px);letter-spacing:.04em;padding:14px 10px;border-radius:10px;margin:22px 0 4px;box-shadow:0 6px 18px rgba(159,18,57,.25)}
+.sold-banner small{display:block;font-family:Heebo,sans-serif;font-weight:400;font-size:16px;letter-spacing:0;opacity:.9;margin-top:4px}
+.stampwrap{position:relative;grid-column:1/-1}.stampwrap .hero{width:100%}
+.stamp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);border:6px solid var(--sold);color:var(--sold);background:rgba(255,255,255,.82);font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:clamp(44px,11vw,120px);line-height:1;padding:10px 34px;border-radius:12px;pointer-events:none;white-space:nowrap}
+.item{position:relative}.item .stamp{top:38%;font-size:42px;border-width:4px;padding:4px 18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:18px}
 .desc{white-space:pre-line}.feats{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
 .feats li{border:1px solid var(--line);border-radius:999px;padding:4px 14px;background:#fff}
@@ -160,6 +167,7 @@ def apt_page(a, lang, others):
     other = f"/apt/{a['id']}{'-ru' if lang == 'he' else ''}.html"
     h = head(lang, title, desc, url, img, ldj) + header(lang, other)
     h += f'<main class="wrap{" is-sold" if st else ""}">'
+    if st: h += f'<div class="sold-banner">{esc(st)}<small>{esc(SOLD_NOTE[lang])}</small></div>'
     h += f"<h1>{esc(title_of(a, lang))}{f'<span class=badge>{esc(st)}</span>' if st else ''}</h1>"
     meta = []
     if a.get("rooms"): meta.append(f"<span><b>{a['rooms']:g}</b> {t['rooms']}</span>")
@@ -173,7 +181,8 @@ def apt_page(a, lang, others):
     if ph or vids:
         h += '<div class="gallery">'
         for i, p in enumerate(ph[:12]):
-            h += f'<img src="/{esc(p)}" alt="{esc(title_of(a, lang))} – {i+1}"{" class=hero" if i == 0 else ""} loading="{"eager" if i == 0 else "lazy"}">'
+            im = f'<img src="/{esc(p)}" alt="{esc(title_of(a, lang))} – {i+1}"{" class=hero" if i == 0 else ""} loading="{"eager" if i == 0 else "lazy"}">'
+            h += f'<div class="stampwrap">{im}<span class="stamp">{esc(st)}</span></div>' if (i == 0 and st) else im
         for v in vids:
             h += f'<video src="/{esc(v)}" controls playsinline preload="metadata"></video>'
         h += "</div>"
@@ -197,7 +206,7 @@ def listing(apts, lang):
         st = status_txt(a, lang)
         im = f'<img src="/{esc(ph[0])}" alt="{esc(title_of(a, lang))}" loading="lazy">' if ph else ""
         pr = f"{money(a['price'])} ₪" if a.get("price") else t["onreq"]
-        out += f'<a class="item" href="/apt/{a["id"]}{"" if lang == "he" else "-" + lang}.html">{im}<div><b>{esc(title_of(a, lang))}</b>{esc(st or pr)}</div></a>'
+        out += f'<a class="item" href="/apt/{a["id"]}{"" if lang == "he" else "-" + lang}.html">{im}{f'<span class="stamp">{esc(st)}</span>' if st else ''}<div><b>{esc(title_of(a, lang))}</b>{esc(st or pr)}</div></a>'
     return out + "</div>"
 
 apts = [a for a in data["apts"] if a.get("status") in ("available", "sold", "exclusive")]

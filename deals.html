@@ -22,6 +22,11 @@ h1{font-family:"Frank Ruhl Libre",serif;font-weight:500;font-size:clamp(26px,4.5
 .gallery img,.gallery video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block;background:#eee}
 .gallery .hero{grid-column:1/-1;aspect-ratio:16/9}.gallery video{aspect-ratio:9/16;max-height:520px}
 .is-sold .gallery img{filter:grayscale(.85)}
+.sold-banner{background:var(--sold);color:#fff;text-align:center;font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:clamp(34px,7vw,64px);letter-spacing:.04em;padding:14px 10px;border-radius:10px;margin:22px 0 4px;box-shadow:0 6px 18px rgba(159,18,57,.25)}
+.sold-banner small{display:block;font-family:Heebo,sans-serif;font-weight:400;font-size:16px;letter-spacing:0;opacity:.9;margin-top:4px}
+.stampwrap{position:relative;grid-column:1/-1}.stampwrap .hero{width:100%}
+.stamp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);border:6px solid var(--sold);color:var(--sold);background:rgba(255,255,255,.82);font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:clamp(44px,11vw,120px);line-height:1;padding:10px 34px;border-radius:12px;pointer-events:none;white-space:nowrap}
+.item{position:relative}.item .stamp{top:38%;font-size:42px;border-width:4px;padding:4px 18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:18px}
 .desc{white-space:pre-line}.feats{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
 .feats li{border:1px solid var(--line);border-radius:999px;padding:4px 14px;background:#fff}
