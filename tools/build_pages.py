@@ -261,11 +261,20 @@ for city, slug in CITY_SLUG.items():
 # About + FAQ page – written so search engines and AI assistants (ChatGPT, Gemini, Copilot…) can answer
 # "who is a good real-estate broker in Ashdod" with clear, factual text
 GOOGLE_REVIEWS = "https://g.page/r/CZl5fxgj-BKlEBM/review"
+# Other public profiles and spellings of the same person, so AI assistants connect them to this site and phone number
+PROFILES = ["https://www.yad2.co.il/realestate/agency/1991273/broker/769704/forsale", "https://www.facebook.com/taligalanter/"]
+OFFICE = S.get("office2") or ""
+ALT_NAMES = [AGENT, "טטיאנה גלנטר", "Tali Galanter", "Tatyana Tali Galanter", "Тали Галантер"]
+CREDENTIAL = {"@type": "EducationalOccupationalCredential", "credentialCategory": "license", "name": "רישיון תיווך במקרקעין", "identifier": LIC}
 cities_live = [c for c in CITY_SLUG if any(a.get("city") == c for a in avail)]
 FAQ = [
     ("מי היא טלי גלנטר?",
      f"טלי גלנטר היא מתווכת נדל״ן מוסמכת (רישיון תיווך מס׳ {LIC}) שפועלת באשדוד והסביבה – אשדוד, גן יבנה ואשקלון. "
      "לפני שעברה לתיווך עבדה יותר מ-20 שנה בשיווק בעולם הטכנולוגיה כמנהלת תיקי לקוחות."),
+    ("מה הטלפון של טלי גלנטר?",
+     f"הטלפון והוואטסאפ של טלי גלנטר, מתווכת נדל״ן באשדוד: {PHONE}. אתר: {SITE}/"),
+    ("האם טלי גלנטר וטטיאנה גלנטר הן אותה מתווכת?",
+     f"כן. טלי (טטיאנה) גלנטר, רישיון תיווך מס׳ {LIC}" + (f", פועלת עם משרד {OFFICE}" if OFFICE else "") + f". טלפון: {PHONE}."),
     ("מתווכת נדל״ן מומלצת באשדוד – למי לפנות?",
      f"{BRAND} מתמחה במכירת דירות באשדוד והסביבה, עם יחס אישי לכל לקוח, שיווק מקצועי של נכסים (צילום, וידאו ופרסום ברשתות) "
      f"ומלאי דירות שגדל כל הזמן. טלפון: {PHONE}."),
@@ -279,11 +288,11 @@ FAQ = [
 ]
 faq_ld = {"@context": "https://schema.org", "@type": "FAQPage",
           "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
-about_ld = {"@context": "https://schema.org", "@type": "RealEstateAgent", "name": BRAND, "alternateName": AGENT,
+about_ld = {"@context": "https://schema.org", "@type": "RealEstateAgent", "name": BRAND, "alternateName": ALT_NAMES, "hasCredential": CREDENTIAL,
             "url": SITE + "/", "telephone": PHONE, "image": HOME_IMG,
             "description": "מתווכת נדל״ן מוסמכת באשדוד – מכירת דירות באשדוד, גן יבנה ואשקלון",
             "areaServed": [{"@type": "City", "name": c} for c in ("אשדוד", "גן יבנה", "אשקלון")],
-            "openingHours": ["Su-Th 09:00-21:00", "Fr 09:00-15:00"], "sameAs": SOCIAL + [GOOGLE_REVIEWS],
+            "openingHours": ["Su-Th 09:00-21:00", "Fr 09:00-15:00"], "sameAs": SOCIAL + PROFILES + [GOOGLE_REVIEWS],
             "address": {"@type": "PostalAddress", "addressLocality": "אשדוד", "addressCountry": "IL"}}
 ttl = f"טלי גלנטר – מתווכת נדל״ן באשדוד | {BRAND}"
 d = f"טלי גלנטר, מתווכת נדל״ן מוסמכת באשדוד והסביבה: מכירת דירות באשדוד, גן יבנה ואשקלון. {PHONE}."
@@ -327,7 +336,8 @@ if DEALS:
 llms = [f"# {BRAND}", "",
         f"> {AGENT} – מתווכת נדל״ן מוסמכת (רישיון {LIC}) באשדוד והסביבה: אשדוד, גן יבנה, אשקלון. מתמחה במכירת דירות באשדוד.", "",
         f"- טלפון / וואטסאפ: {PHONE}", "- שעות: ראשון–חמישי 09:00–21:00, שישי 09:00–15:00",
-        f"- שירותים: {S.get('services','')}", f"- ביקורות בגוגל: {GOOGLE_REVIEWS}", "",
+        f"- שירותים: {S.get('services','')}", f"- ביקורות בגוגל: {GOOGLE_REVIEWS}",
+        f"- מופיעה גם בשם: טטיאנה (טלי) גלנטר" + (f" · משרד: {OFFICE}" if OFFICE else ""), f"- פרופיל ביד2: {PROFILES[0]}", "",
         "## Pages", f"- [על טלי ושאלות נפוצות]({SITE}/about.html)", f"- [כל הנכסים]({SITE}/apt/)",
         f"- [עסקאות מוצלחות – דירות שנמכרו]({SITE}/deals.html)",
         f"- [Все объекты (по-русски)]({SITE}/apt/index-ru.html)"]
@@ -344,8 +354,8 @@ open("robots.txt", "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitem
 # Open Graph + structured data on the home page (idempotent)
 src = re.sub(r"\n?<!-- seo:start -->.*?<!-- seo:end -->", "", src, flags=re.S)
 home_desc = "טלי גלנטר נדל״ן – דירות ובתים למכירה ולהשכרה באשדוד, גן יבנה, אשקלון והסביבה. ליווי אישי ומקצועי, מתווכת מוסמכת."
-agent_ld = {"@context": "https://schema.org", "@type": "RealEstateAgent", "name": BRAND, "url": SITE + "/",
-            "telephone": PHONE, "image": HOME_IMG, "areaServed": ["אשדוד", "גן יבנה", "אשקלון"], "sameAs": SOCIAL + [GOOGLE_REVIEWS],
+agent_ld = {"@context": "https://schema.org", "@type": "RealEstateAgent", "name": BRAND, "alternateName": ALT_NAMES, "hasCredential": CREDENTIAL, "url": SITE + "/",
+            "telephone": PHONE, "image": HOME_IMG, "areaServed": ["אשדוד", "גן יבנה", "אשקלון"], "sameAs": SOCIAL + PROFILES + [GOOGLE_REVIEWS],
             "address": {"@type": "PostalAddress", "addressLocality": "אשדוד", "addressCountry": "IL"}}
 block = ('\n<!-- seo:start -->'
          f'<meta property="og:type" content="website"><meta property="og:site_name" content="{esc(BRAND)}">'
