@@ -3,6 +3,7 @@
 
 שימוש (משורש הריפו):  python3 tools/make_video.py <id> [out.mp4] [--skip N ...]
   --skip N : לדלג על תמונה מספר N (מ-1), למשל תמונה עם לוגו של משרד אחר.
+  --style S : סגנון מוזיקה (pop / house / warm / luxury). ברירת מחדל לפי סוג הדירה.
 צריך ffmpeg ו-node + playwright (הטקסט בעברית מצויר ב-Chromium).
 מציג רק פרטים שקיימים בנתונים; פרט חסר לא מופיע (אף פעם לא "אין").
 סגנון: פתיח "הוק" גדול, חיתוכים מהירים עם החלקה, כיתובים בקופסה לבנה, פס התקדמות, סיום עם מחיר וטלפון.
@@ -17,7 +18,8 @@ TOTAL, XF = 15.0, 0.3
 
 args = sys.argv[1:]
 skip = {int(args[i + 1]) for i, a in enumerate(args) if a == "--skip"}
-pos = [a for i, a in enumerate(args) if a != "--skip" and (i == 0 or args[i - 1] != "--skip")]
+style = next((args[i + 1] for i, a in enumerate(args) if a == "--style"), None)
+pos = [a for i, a in enumerate(args) if a not in ("--skip", "--style") and (i == 0 or args[i - 1] not in ("--skip", "--style"))]
 aid = int(pos[0]); out = os.path.abspath(pos[1] if len(pos) > 1 else f"tali-{aid}.mp4")
 
 src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
@@ -103,7 +105,13 @@ for i in range(1, len(segs)):
     tr = "fade" if i == len(segs) - 1 else ("slideleft" if i % 2 else "slideup")
     fc += f"[{last}][{i}]xfade=transition={tr}:duration={XF}:offset={off:.3f}[x{i}];"; last = f"x{i}"
 fc += f"[{last}]drawbox=x=0:y=0:w='iw*t/{TOTAL}':h=12:color=white@0.9:t=fill,format=yuv420p[v]"
-ff(*inp, "-f", "lavfi", "-t", f"{TOTAL}", "-i", "anullsrc=r=44100:cl=stereo", "-filter_complex", fc,
+# מוזיקה מקורית: יוקרתי לפנטהאוז/דופלקס/בית, רגוע להשכרה, אחרת מתחלף בין pop ל-house
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import music
+if not style:
+    style = "luxury" if a.get("type") in ("penthouse", "duplex", "house") else ("warm" if rent else ("pop", "house")[aid % 2])
+wav = os.path.join(W, "music.wav"); music.write(wav, TOTAL, style, seed=aid)
+ff(*inp, "-i", wav, "-filter_complex", fc,
    "-map", "[v]", "-map", f"{len(segs)}:a", "-t", f"{TOTAL}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-   "-c:a", "aac", "-movflags", "+faststart", out)
-print(out, os.path.getsize(out))
+   "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out)
+print(out, style, os.path.getsize(out))
