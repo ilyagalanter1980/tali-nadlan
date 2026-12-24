@@ -5,7 +5,7 @@ Creates apt/<id>.html (Hebrew) and apt/<id>-ru.html (Russian), apt/index.html,
 sitemap.xml and robots.txt, and adds Open Graph + JSON-LD to index.html.
 Run from the repo root after every sync:  python3 tools/build_pages.py
 """
-import html, json, os, re, datetime
+import html, json, os, re, datetime, urllib.parse
 
 SITE = "https://tali-nadlan.galanter-il.com"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,7 +27,7 @@ T = {
                feats=dict(parking="חניה", mamad="ממ״ד", balcony="מרפסת", storage="מחסן", ac="מיזוג",
                           accessible="נגישות", renovated="משופצת", view="נוף", elevator="מעלית"),
                rooms="חדרים", sqm="מ״ר", floor="קומה", ground="קומת קרקע", price="מחיר", onreq="מחיר לפי פנייה",
-               month=" לחודש", call="להתקשר", wa="שליחת וואטסאפ", all="לכל הנכסים באתר", more="עוד נכסים",
+               month=" לחודש", call="להתקשר", wa="שליחת וואטסאפ", share="שיתוף הדירה", sharewa="שליחה לחבר בוואטסאפ", all="לכל הנכסים באתר", more="עוד נכסים",
                watext="שלום טלי, אני מתעניין/ת בנכס מס׳ {id}: {url}", ref="נכס מס׳", broker="מתווכת מקרקעין · רישיון תיווך מס׳",
                alltitle="כל הנכסים – " + BRAND, other="Русский", city_word="ב"),
     "ru": dict(dir="ltr", lang="ru", sale="Продажа", rent="Аренда", sold="Продано", rented="Сдано",
@@ -35,7 +35,7 @@ T = {
                feats=dict(parking="Парковка", mamad="Мамад (защищённая комната)", balcony="Балкон", storage="Кладовка",
                           ac="Кондиционеры", accessible="Доступность", renovated="Ремонт", view="Вид", elevator="Лифт"),
                rooms="комн.", sqm="м²", floor="Этаж", ground="Первый этаж", price="Цена", onreq="Цена по запросу",
-               month=" в месяц", call="Позвонить", wa="Написать в WhatsApp", all="Все объекты на сайте", more="Другие объекты",
+               month=" в месяц", call="Позвонить", wa="Написать в WhatsApp", share="Поделиться квартирой", sharewa="Отправить другу в WhatsApp", all="Все объекты на сайте", more="Другие объекты",
                watext="Здравствуйте, Тали! Меня интересует объект № {id}: {url}", ref="Объект №", broker="Риелтор · лицензия №",
                alltitle="Все объекты – Тали Галантер, недвижимость", other="עברית", city_word="в "),
 }
@@ -188,6 +188,9 @@ def apt_page(a, lang, others):
         h += "</div>"
     walink = f"https://wa.me/{WA}?text=" + html.escape(re.sub(" ", "%20", t["watext"].format(id=a["id"], url=url)))
     cta = f'<div class="cta"><a class="btn wa" href="{walink}" target="_blank" rel="noopener">{t["wa"]}</a><a class="btn ink" href="tel:{esc(PHONE)}">{t["call"]} {esc(PHONE)}</a><a class="btn" href="/#apt-{a["id"]}">{t["all"]}</a></div>'
+    sharetxt = title_of(a, lang) + "\n" + url
+    cta += (f'<div class="cta share"><button type="button" class="btn" onclick="if(navigator.share){{navigator.share({{url:location.href,title:document.title}}).catch(function(){{}})}}else{{navigator.clipboard.writeText(location.href).then(function(){{alert(\'✓\')}})}}">{t["share"]}</button>'
+            f'<a class="btn" href="https://wa.me/?text={urllib.parse.quote(sharetxt)}" target="_blank" rel="noopener">{t["sharewa"]}</a></div>')
     if not st: h += cta
     h += f'<section class="card"><div class="desc">{esc(tr(a, lang, "desc"))}</div></section>'
     fs = [t["feats"].get(f, f) for f in a.get("features") or []]
