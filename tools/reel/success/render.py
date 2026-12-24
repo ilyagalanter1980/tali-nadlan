@@ -69,22 +69,15 @@ def frame(t):
         cam=1. if t<9.7 else 1-.42*smooth((t-9.7)/1.1)
         fr=pile(t,cam)
         if t>9.7:   # darken a bit for the total
-            k=smooth((t-9.7)/.6)*.6;fr=(fr*(1-k)).astype(np.uint8)
+            k=smooth((t-9.7)/.6)*.75;fr=(fr*(1-k)).astype(np.uint8)
         if t<2.0:
             fr=(fr*.55).astype(np.uint8)
             put(fr,'hook1',820,out(t/.4),(1-out(t/.4))*40)
             put(fr,'hook2',1010,out((t-.6)/.35),0,sc=1+.25*(1-out((t-.6)/.25)))
             if t>1.75:   # fade the hook away
                 pass
-        elif t<9.9:
-            n=deals_landed(t);last=max([it['t'] for it in ITEMS if it['deal'] and t>=it['t']]+[0])
-            pop=1+.18*np.exp(-(t-last)*9) if n else 1
-            sh=np.clip(1-gy[:380]/380,0,1)[...,None]*.55;fr[:380]=(fr[:380]*(1-sh)).astype(np.uint8)
-            put(fr,'cnt_lbl',105,1);put(fr,None,215,1,img=NUM[n],sc=pop)
-        else:
-            put(fr,None,820,out((t-9.85)/.3),img=NUM[12],sc=1.6+.2*(1-out((t-9.85)/.3)))
-            put(fr,'total',1040,out((t-10.0)/.3),(1-out((t-10.0)/.3))*40)
-            put(fr,'more',1200,out((t-10.3)/.3))
+        elif t>=9.9:   # בלי מונה ובלי מספר העסקאות – רק המשפט
+            put(fr,'more',960,out((t-9.9)/.35),(1-out((t-9.9)/.35))*40)
         if 10.95<t<11.2:
             k=smooth((t-10.95)/.25);fr=(fr*(1-k)+255*k).astype(np.uint8)
     elif t<13.6:

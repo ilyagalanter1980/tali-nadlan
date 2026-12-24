@@ -16,7 +16,7 @@ T={
 'hook2':(1080,230,f'<div style="font:900 150px/1.45 F;color:{G};{SH}">כבר לא פנויות.</div>'),
 'cnt_lbl':(1080,110,f'<div style="font:700 52px/2 H;color:{C}">עסקאות שכבר סגרנו</div>'),
 'total':(1080,150,f'<div style="font:900 104px/1.4 F;color:{C};{SH}">עסקאות שנסגרו</div>'),
-'more':(1080,110,f'<div style="font:400 56px/1.9 H;color:{G};{SH}">ועכשיו – התור שלכם</div>'),
+'more':(1080,150,f'<div style="font:700 84px/1.6 F;color:{G};{SH}">ועכשיו – התור שלכם</div>'),
 'next':(1080,260,f'<div style="font:900 128px/1.1 F;color:{C};{SH}">החתימה הבאה<br><span style="color:{G}">– שלכם?</span></div>'),
 'stamp':(700,260,f'<div style="display:inline-block;margin-top:30px;border:9px solid {G};color:{G};font:900 120px/1 F;padding:22px 50px;border-radius:24px;transform:rotate(-6deg)">נמכר!</div>'),
 'end1':(1080,300,f'<div style="font:700 74px/1.35 F;color:{C}">רק הצצה קטנה<br>מהחלומות שכבר הגשמנו</div>'),
