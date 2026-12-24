@@ -48,3 +48,8 @@
 | `render.py` | התמונה: שרטוט, מנורות, מעבר דרך פתחים (`PORT`), כיתוב על משטח (`warp_text`) |
 
 צבעים: כחול `#1a2443`, זהב `#e3c27c`, שמנת `#f2f0ea`. גופנים: Frank Ruhl Libre ו-Heebo.
+
+## מוזיקה
+- `tools/band.py` מלחין מוזיקה מקורית מדגימות של כלים אמיתיים (כינור, צ׳לו, בס, כלי קשת, פסנתר, ויברפון). סגנונות: `pop`, `strings`, `lounge`, `funk`. כל סרטון עם סגנון ו-seed אחרים, כדי שלא יחזור אותו שיר.
+- `tools/music.py` (צלילי מחשב) – רק לאפקטים, לא לנגינה.
+- קרדיט: דגימות הכלים מ-FluidR3_GM soundfont (Frank Wen), ברישיון Creative Commons Attribution 3.0, דרך gleitz/midi-js-soundfonts.
