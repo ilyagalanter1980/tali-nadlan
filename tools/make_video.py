@@ -43,8 +43,16 @@ if a.get("floor"):
     cards.append(("fact", f"קומה {a['floor']}" + (f" מתוך {a['floors']}" if a.get("floors") else "") +
                   (" · מעלית" if "elevator" in feats_all else "")))
 feats = [FEAT[f] for f in ORDER if f in feats_all and not (f == "elevator" and a.get("floor"))]
-while feats and len(cards) < 5:
-    cards.append(("fact", " · ".join("✔ " + x for x in feats[:2]))); feats = feats[2:]
+# פרטים נוספים מתוך שורות התבליטים בתיאור (רק מה שכתוב באתר)
+desc = a.get("desc") or ""
+if not a.get("floor") and a.get("floor") == 0 and "קומת קרקע" in desc:
+    cards.append(("fact", "קומת קרקע"))
+skipwords = ("חדרים", "מ״ר", "₪", "מחיר", "קומ", "מזגנים", "מיזוג")
+extra = [l.strip("•·- \t") for l in desc.splitlines() if l.strip().startswith(("•", "·", "-"))]
+extra = [x for x in extra if x and len(x) <= 22 and not any(w in x for w in skipwords)]
+pool = ["✔ " + x for x in feats] + ["✔ " + x for x in extra]
+while pool and len(cards) < 5:
+    cards.append(("fact", "<br>".join(pool[:2]))); pool = pool[2:]
 price = (f"{a['price']:,} ₪" + (" לחודש" if rent else "")) if a.get("price") else "מחיר לפי פנייה"
 
 css = ('*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;background:transparent;'
@@ -56,7 +64,7 @@ css = ('*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;backgro
        'background:rgba(0,0,0,.45);padding:12px 30px;border-radius:40px;white-space:nowrap}'
        '.end{position:absolute;inset:0;background:rgba(12,16,30,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:60px}'
        '.pill{background:#fff;color:#111;font-weight:800;font-size:56px;border-radius:60px;padding:14px 44px;margin-bottom:40px}'
-       '.price{font-size:140px;font-weight:800;color:#ffd77a;line-height:1;margin-bottom:24px}'
+       '.price{font-size:120px;white-space:nowrap;font-weight:800;color:#ffd77a;line-height:1;margin-bottom:24px}'
        '.sub{font-size:58px;font-weight:700;margin-bottom:90px}.ph{font-size:120px;font-weight:800;direction:ltr;margin:20px 0 26px}'
        '.cta{font-size:54px;font-weight:700;background:#25d366;color:#fff;border-radius:60px;padding:16px 50px;margin-bottom:60px}'
        '.lic{font-size:38px;color:#d0d6e6}')
